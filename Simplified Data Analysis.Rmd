@@ -22,10 +22,12 @@ library(tidyverse)
 library(broom)
 library(car)
 library(lmtest)
+library(sandwich)
 library(emmeans)
 library(rstatix)
 library(psych)
 library(ggeffects)
+library(stringr)
 ```
 
 ```{r cleaning, results='hide'}
@@ -102,6 +104,24 @@ df_clean <- df_clean |>
                            ordered = TRUE)) |> 
   relocate(age_cat, .after = age)
 
+df_clean <- df_clean |>
+  mutate(
+    age_c = age - mean(age, na.rm = TRUE),
+    height_c = height - mean(height, na.rm = TRUE),
+    fat_c = fat - mean(fat, na.rm = TRUE),
+    lbm_c = lbm - mean(lbm, na.rm = TRUE),
+    hb_c = hb - mean(hb, na.rm = TRUE),
+    hct_c = hct - mean(hct, na.rm = TRUE),
+    max_bla_c = max_bla - mean(max_bla, na.rm = TRUE)
+  )
+
+B5_centered <- lm(
+  vo2max_absolute ~
+    (sex + age_c + height_c + fat_c + lbm_c +
+       hb_c + hct_c + max_bla_c) * test,
+  data = df_clean
+)
+B5_centered
 ```
 
 ### Is there a significant difference in absolute VO2max across GxT protocols
@@ -149,7 +169,13 @@ df_clean |>
 ## independent one way ANOVA (welch ANOVA)
 aov_model <- oneway.test(vo2max_absolute ~ test, data = df_clean, var.equal = F)
 aov_model
+F <- aov_model$statistic
+df1 <- aov_model$parameter[1]
+df2 <- aov_model$parameter[2]
 
+eta2 <- (F * df1) / (F * df1 + df2)
+
+eta2
 ##### One-way test showed significance, now running post-hoc test to find which test is significant
 
 ## Games-Howell post-hoc
@@ -185,6 +211,17 @@ summary(B4)
 B5 <- lm(vo2max_absolute ~ (sex + age + height + fat + lbm + hb + hct + max_bla) * test, data = df_clean)
 summary(B5)
 
+anova(B4, B5)
+
+
+# Holm-adjusted p values for the 16 interaction terms in B5
+int_tbl <- tidy(B5, conf.int = TRUE) |>
+  filter(str_detect(term, ":")) |>                 # keep interaction terms only
+  mutate(p_holm = p.adjust(p.value, method = "holm")) |>
+  select(term, estimate, std.error, conf.low, conf.high,
+         statistic, p.value, p_holm)
+
+int_tbl
 
 # Assumption checks
 
@@ -199,11 +236,60 @@ vif(B5)
 ## Homoscedasticity
 bptest(B5)
 
+# Robust coefficient tests for B5
+coeftest(B5, vcov. = vcovHC(B5, type = "HC3"))
+
 # What is the slope of the predictor within each protocol
 vars <- c("height", "fat", "lbm", "hb", "hct", "max_bla")
 purrr::map(purrr::set_names(vars), ~ emtrends(B5, ~ test, var = .x, infer = TRUE))
 
 ##### I decided that a step regression is not the right regression since that uses automated statistical algorithms to select variables. I went with a Hierarchical regression (block entry) since we know the known predictors.
+```
+
+```{r}
+# 1. HC3 robust coefficient tests
+robust_test <- coeftest(
+  B5,
+  vcov. = vcovHC(B5, type = "HC3")
+)
+
+# 2. Extract interaction terms and adjust their robust p-values
+int_tbl_robust <- data.frame(
+  term = rownames(robust_test),
+  estimate = robust_test[, 1],
+  robust_se = robust_test[, 2],
+  statistic = robust_test[, 3],
+  p.value = robust_test[, 4]
+) |>
+  filter(str_detect(term, ":")) |>
+  mutate(p_holm = p.adjust(p.value, method = "holm"))
+
+int_tbl_robust
+
+robust_test <- coeftest(B5, vcov. = vcovHC(B5, type = "HC3"))
+
+int_compare <- data.frame(
+  term = rownames(robust_test),
+  estimate = robust_test[, 1],
+  robust_se = robust_test[, 2],
+  p_HC3 = robust_test[, 4]
+) |>
+  filter(str_detect(term, ":")) |>
+  mutate(p_Holm = p.adjust(p_HC3, method = "holm")) |>
+  arrange(p_HC3)
+
+int_compare
+
+interaction_terms <- names(coef(B5))[
+  grepl(":", names(coef(B5)))
+]
+
+linearHypothesis(
+  B5,
+  paste0(interaction_terms, " = 0"),
+  vcov. = vcovHC(B5, type = "HC3"),
+  test = "F"
+)
 ```
 
 
@@ -234,13 +320,21 @@ pred_all <- map_dfr(vars, function(v) {
     mutate(predictor = v)
 })
 
-ggplot(pred_all, aes(x = x, y = predicted, color = group, fill = group)) +
+p <- ggplot(pred_all, aes(x = x, y = predicted, color = group, fill = group)) +
   geom_ribbon(aes(ymin = conf.low, ymax = conf.high), alpha = 0.15, color = NA) +
   geom_line(linewidth = 1) +
   facet_wrap(~ predictor, scales = "free_x") +
   scale_color_brewer(palette = "Dark2") +
   scale_fill_brewer(palette = "Dark2") +
-  theme_minimal(base_size = 13) +
+  theme_minimal(base_size = 16) +
+  theme(
+    strip.text = element_text(face = "bold", size = 18),
+    plot.title = element_text(face = "bold", size = 14),
+    axis.title = element_text(size = 16),
+    axis.text = element_text(size = 14),
+    legend.title = element_text(size = 16),
+    legend.text = element_text(size = 14)
+  ) +
   labs(
     title = "Predicted absolute VO2max across each predictor, by test modality",
     x = "Predictor value (units differ by panel)",
@@ -248,6 +342,7 @@ ggplot(pred_all, aes(x = x, y = predicted, color = group, fill = group)) +
     color = "Test Modality",
     fill = "Test Modality"
   )
+ggsave("vo2max_predictions.png", plot = p, width = 14, height = 8, units = "in", dpi = 800)
 ```
 
 ```{r}
@@ -291,12 +386,28 @@ ggplot(df_clean, aes(x = test, y = vo2max_absolute)) +
   geom_jitter(width = 0.1, alpha = 0.4) +
   theme_minimal() +
   labs(
-    title = "Absolute VO₂max Across Exercise Modalities",
+    title = "Absolute VO2max Across Exercise Modalities",
     x = "Exercise Modality",
     y = "Absolute VO₂max (L/min)"
   )
 ```
 
+```{r}
+df_des <- df_clean |> 
+  summarize(
+    Mean_A = round(mean(age, na.rm = TRUE), 2),
+    SD_A = round(sd(age, na.rm = TRUE), 2),
+    Mean_H = round(mean(height, na.rm = TRUE), 2),
+    SD_H = round(sd(height, na.rm = TRUE), 2),
+    Mean_W = round(mean(weight, na.rm = TRUE), 2),
+    SD_W = round(sd(weight, na.rm = TRUE), 2),
+    Median = median(age, na.rm = TRUE),
+    max(age, na.rm = TRUE),
+    Range = max(age, na.rm = TRUE) - min(age, na.rm = TRUE)
+  )
+
+prop.table(table(df_clean$test))
+```
 
 
 
