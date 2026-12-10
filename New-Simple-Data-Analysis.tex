@@ -1,0 +1,760 @@
+% Options for packages loaded elsewhere
+\PassOptionsToPackage{unicode}{hyperref}
+\PassOptionsToPackage{hyphens}{url}
+\documentclass[
+]{article}
+\usepackage{xcolor}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb}
+\setcounter{secnumdepth}{-\maxdimen} % remove section numbering
+\usepackage{iftex}
+\ifPDFTeX
+  \usepackage[T1]{fontenc}
+  \usepackage[utf8]{inputenc}
+  \usepackage{textcomp} % provide euro and other symbols
+\else % if luatex or xetex
+  \usepackage{unicode-math} % this also loads fontspec
+  \defaultfontfeatures{Scale=MatchLowercase}
+  \defaultfontfeatures[\rmfamily]{Ligatures=TeX,Scale=1}
+\fi
+\usepackage{lmodern}
+\ifPDFTeX\else
+  % xetex/luatex font selection
+\fi
+% Use upquote if available, for straight quotes in verbatim environments
+\IfFileExists{upquote.sty}{\usepackage{upquote}}{}
+\IfFileExists{microtype.sty}{% use microtype if available
+  \usepackage[]{microtype}
+  \UseMicrotypeSet[protrusion]{basicmath} % disable protrusion for tt fonts
+}{}
+\makeatletter
+\@ifundefined{KOMAClassName}{% if non-KOMA class
+  \IfFileExists{parskip.sty}{%
+    \usepackage{parskip}
+  }{% else
+    \setlength{\parindent}{0pt}
+    \setlength{\parskip}{6pt plus 2pt minus 1pt}}
+}{% if KOMA class
+  \KOMAoptions{parskip=half}}
+\makeatother
+\usepackage{color}
+\usepackage{fancyvrb}
+\newcommand{\VerbBar}{|}
+\newcommand{\VERB}{\Verb[commandchars=\\\{\}]}
+\DefineVerbatimEnvironment{Highlighting}{Verbatim}{commandchars=\\\{\}}
+% Add ',fontsize=\small' for more characters per line
+\usepackage{framed}
+\definecolor{shadecolor}{RGB}{248,248,248}
+\newenvironment{Shaded}{\begin{snugshade}}{\end{snugshade}}
+\newcommand{\AlertTok}[1]{\textcolor[rgb]{0.94,0.16,0.16}{#1}}
+\newcommand{\AnnotationTok}[1]{\textcolor[rgb]{0.56,0.35,0.01}{\textbf{\textit{#1}}}}
+\newcommand{\AttributeTok}[1]{\textcolor[rgb]{0.13,0.29,0.53}{#1}}
+\newcommand{\BaseNTok}[1]{\textcolor[rgb]{0.00,0.00,0.81}{#1}}
+\newcommand{\BuiltInTok}[1]{#1}
+\newcommand{\CharTok}[1]{\textcolor[rgb]{0.31,0.60,0.02}{#1}}
+\newcommand{\CommentTok}[1]{\textcolor[rgb]{0.56,0.35,0.01}{\textit{#1}}}
+\newcommand{\CommentVarTok}[1]{\textcolor[rgb]{0.56,0.35,0.01}{\textbf{\textit{#1}}}}
+\newcommand{\ConstantTok}[1]{\textcolor[rgb]{0.56,0.35,0.01}{#1}}
+\newcommand{\ControlFlowTok}[1]{\textcolor[rgb]{0.13,0.29,0.53}{\textbf{#1}}}
+\newcommand{\DataTypeTok}[1]{\textcolor[rgb]{0.13,0.29,0.53}{#1}}
+\newcommand{\DecValTok}[1]{\textcolor[rgb]{0.00,0.00,0.81}{#1}}
+\newcommand{\DocumentationTok}[1]{\textcolor[rgb]{0.56,0.35,0.01}{\textbf{\textit{#1}}}}
+\newcommand{\ErrorTok}[1]{\textcolor[rgb]{0.64,0.00,0.00}{\textbf{#1}}}
+\newcommand{\ExtensionTok}[1]{#1}
+\newcommand{\FloatTok}[1]{\textcolor[rgb]{0.00,0.00,0.81}{#1}}
+\newcommand{\FunctionTok}[1]{\textcolor[rgb]{0.13,0.29,0.53}{\textbf{#1}}}
+\newcommand{\ImportTok}[1]{#1}
+\newcommand{\InformationTok}[1]{\textcolor[rgb]{0.56,0.35,0.01}{\textbf{\textit{#1}}}}
+\newcommand{\KeywordTok}[1]{\textcolor[rgb]{0.13,0.29,0.53}{\textbf{#1}}}
+\newcommand{\NormalTok}[1]{#1}
+\newcommand{\OperatorTok}[1]{\textcolor[rgb]{0.81,0.36,0.00}{\textbf{#1}}}
+\newcommand{\OtherTok}[1]{\textcolor[rgb]{0.56,0.35,0.01}{#1}}
+\newcommand{\PreprocessorTok}[1]{\textcolor[rgb]{0.56,0.35,0.01}{\textit{#1}}}
+\newcommand{\RegionMarkerTok}[1]{#1}
+\newcommand{\SpecialCharTok}[1]{\textcolor[rgb]{0.81,0.36,0.00}{\textbf{#1}}}
+\newcommand{\SpecialStringTok}[1]{\textcolor[rgb]{0.31,0.60,0.02}{#1}}
+\newcommand{\StringTok}[1]{\textcolor[rgb]{0.31,0.60,0.02}{#1}}
+\newcommand{\VariableTok}[1]{\textcolor[rgb]{0.00,0.00,0.00}{#1}}
+\newcommand{\VerbatimStringTok}[1]{\textcolor[rgb]{0.31,0.60,0.02}{#1}}
+\newcommand{\WarningTok}[1]{\textcolor[rgb]{0.56,0.35,0.01}{\textbf{\textit{#1}}}}
+\usepackage{graphicx}
+\makeatletter
+\newsavebox\pandoc@box
+\newcommand*\pandocbounded[1]{% scales image to fit in text height/width
+  \sbox\pandoc@box{#1}%
+  \Gscale@div\@tempa{\textheight}{\dimexpr\ht\pandoc@box+\dp\pandoc@box\relax}%
+  \Gscale@div\@tempb{\linewidth}{\wd\pandoc@box}%
+  \ifdim\@tempb\p@<\@tempa\p@\let\@tempa\@tempb\fi% select the smaller of both
+  \ifdim\@tempa\p@<\p@\scalebox{\@tempa}{\usebox\pandoc@box}%
+  \else\usebox{\pandoc@box}%
+  \fi%
+}
+% Set default figure placement to htbp
+\def\fps@figure{htbp}
+\makeatother
+\setlength{\emergencystretch}{3em} % prevent overfull lines
+\providecommand{\tightlist}{%
+  \setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}}
+\usepackage{bookmark}
+\IfFileExists{xurl.sty}{\usepackage{xurl}}{} % add URL line breaks if available
+\urlstyle{same}
+% fallback for those not using the hyperref driver hyperxmp:
+\makeatletter
+\@ifundefined{xmpquote}{\newcommand{\xmpquote}[1]{#1}}{}
+\makeatother
+\hypersetup{
+  pdftitle={New Simplified Data Analysis},
+  pdfauthor={Dawson Shero},
+  hidelinks,
+  pdfcreator={LaTeX via pandoc}}
+
+\title{New Simplified Data Analysis}
+\author{Dawson Shero}
+\date{2026-12-09}
+
+\begin{document}
+\maketitle
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\FunctionTok{library}\NormalTok{(here) }
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+## here() starts at C:/Ole Miss PhD work/Projects/graded_exercise_study
+\end{verbatim}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\FunctionTok{library}\NormalTok{(tidyverse)}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+## -- Attaching core tidyverse packages ------------------------ tidyverse 2.0.0 --
+## v dplyr     1.2.1     v readr     2.2.0
+## v forcats   1.0.1     v stringr   1.6.0
+## v ggplot2   4.0.5     v tibble    3.3.1
+## v lubridate 1.9.5     v tidyr     1.3.2
+## v purrr     1.2.2
+\end{verbatim}
+
+\begin{verbatim}
+## -- Conflicts ------------------------------------------ tidyverse_conflicts() --
+## x dplyr::filter() masks stats::filter()
+## x dplyr::lag()    masks stats::lag()
+## i Use the conflicted package (<http://conflicted.r-lib.org/>) to force all conflicts to become errors
+\end{verbatim}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\FunctionTok{library}\NormalTok{(broom)}
+\FunctionTok{library}\NormalTok{(car)}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+## Loading required package: carData
+## 
+## Attaching package: 'car'
+## 
+## The following object is masked from 'package:dplyr':
+## 
+##     recode
+## 
+## The following object is masked from 'package:purrr':
+## 
+##     some
+\end{verbatim}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\FunctionTok{library}\NormalTok{(lmtest)}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+## Loading required package: zoo
+## 
+## Attaching package: 'zoo'
+## 
+## The following objects are masked from 'package:base':
+## 
+##     as.Date, as.Date.numeric
+\end{verbatim}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\FunctionTok{library}\NormalTok{(emmeans)}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+## Welcome to emmeans.
+## Caution: You lose important information if you filter this package's results.
+## See '? untidy'
+\end{verbatim}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\FunctionTok{library}\NormalTok{(rstatix)}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+## 
+## Attaching package: 'rstatix'
+## 
+## The following object is masked from 'package:stats':
+## 
+##     filter
+\end{verbatim}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\FunctionTok{library}\NormalTok{(psych)}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+## 
+## Attaching package: 'psych'
+## 
+## The following object is masked from 'package:car':
+## 
+##     logit
+## 
+## The following objects are masked from 'package:ggplot2':
+## 
+##     %+%, alpha
+\end{verbatim}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\FunctionTok{library}\NormalTok{(ggeffects)}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\NormalTok{df\_raw }\OtherTok{\textless{}{-}} \FunctionTok{read.csv}\NormalTok{(}\FunctionTok{here}\NormalTok{(}\StringTok{"data"}\NormalTok{, }\StringTok{"combined\_tests.csv"}\NormalTok{))}
+
+\NormalTok{df\_raw }\OtherTok{\textless{}{-}}\NormalTok{ df\_raw }\SpecialCharTok{|\textgreater{}} 
+  \FunctionTok{rename}\NormalTok{(}\AttributeTok{file =} \StringTok{"source\_file"}\NormalTok{)}
+
+\NormalTok{df\_raw\_sum }\OtherTok{\textless{}{-}} \FunctionTok{read.csv}\NormalTok{(}\FunctionTok{here}\NormalTok{(}\StringTok{"data"}\NormalTok{, }\StringTok{"Data\_Summary\_with\_age.csv"}\NormalTok{))}
+
+\NormalTok{df\_raw\_sum }\OtherTok{\textless{}{-}}\NormalTok{ df\_raw\_sum }\SpecialCharTok{|\textgreater{}} 
+  \FunctionTok{select}\NormalTok{(}\StringTok{"file"}\NormalTok{, }\StringTok{"age"}\NormalTok{)}
+
+\NormalTok{df\_raw }\OtherTok{\textless{}{-}}\NormalTok{ df\_raw }\SpecialCharTok{|\textgreater{}} 
+  \FunctionTok{group\_by}\NormalTok{(file) }\SpecialCharTok{|\textgreater{}} 
+  \FunctionTok{mutate}\NormalTok{(}\AttributeTok{max\_bla =} \FunctionTok{max}\NormalTok{(bla))}
+
+\DocumentationTok{\#\#\# Making a df that only has variables that are needed for the study}
+
+\FunctionTok{colnames}\NormalTok{(df\_raw)}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+##  [1] "actual_power"        "hr"                  "vo2"                
+##  [4] "bla"                 "sr_cadence"          "file"               
+##  [7] "name"                "gender"              "event"              
+## [10] "test"                "test_date"           "dob"                
+## [13] "height"              "weight"              "bmi"                
+## [16] "sum_of_skinfolds"    "fat"                 "lbm"                
+## [19] "hb"                  "hct"                 "rbc"                
+## [22] "wbc"                 "vo2max"              "vo2max_absolute"    
+## [25] "vemax"               "hrmax"               "load_tlac"          
+## [28] "hr_tlac"             "percent_vo2max_tlac" "percent_h_rmax_tlac"
+## [31] "bla_tlac"            "load_2mmol"          "hr_2mmol"           
+## [34] "bla_160_bpm"         "vo2_160bpm"          "load_160_bpm"       
+## [37] "velocity"            "velocity_tlac"       "velocity_2mmol"     
+## [40] "velocity_160_bpm"    "percent_vo2_tlac"    "velocity_160bpm"    
+## [43] "x6"                  "x7"                  "x8"                 
+## [46] "x9"                  "x10"                 "x11"                
+## [49] "max_bla"
+\end{verbatim}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\NormalTok{df\_clean }\OtherTok{\textless{}{-}}\NormalTok{ df\_raw }\SpecialCharTok{|\textgreater{}} 
+  \FunctionTok{select}\NormalTok{(}\StringTok{"file"}\NormalTok{, }\StringTok{"gender"}\NormalTok{, }\StringTok{"event"}\NormalTok{, }\StringTok{"test"}\NormalTok{, }\StringTok{"height"}\NormalTok{, }\StringTok{"weight"}\NormalTok{, }\StringTok{"bmi"}\NormalTok{, }\StringTok{"fat"}\NormalTok{, }\StringTok{"lbm"}\NormalTok{, }\StringTok{"hb"}\NormalTok{,}
+         \StringTok{"vo2max"}\NormalTok{, }\StringTok{"vo2max\_absolute"}\NormalTok{, }\StringTok{"hrmax"}\NormalTok{)}
+
+\NormalTok{df\_clean }\OtherTok{\textless{}{-}} \FunctionTok{merge}\NormalTok{(df\_clean, df\_raw\_sum, }\AttributeTok{by =} \StringTok{"file"}\NormalTok{)}
+
+\NormalTok{df\_clean }\OtherTok{\textless{}{-}}\NormalTok{ df\_clean }\SpecialCharTok{|\textgreater{}} 
+  \FunctionTok{relocate}\NormalTok{(}\StringTok{"age"}\NormalTok{, }\AttributeTok{.after =}\NormalTok{ gender)}
+
+\NormalTok{df\_clean }\OtherTok{\textless{}{-}}\NormalTok{ df\_clean }\SpecialCharTok{|\textgreater{}} 
+  \FunctionTok{distinct}\NormalTok{(file, }\AttributeTok{.keep\_all =}\NormalTok{ T)}
+
+\NormalTok{df\_clean }\OtherTok{\textless{}{-}}\NormalTok{ df\_clean }\SpecialCharTok{|\textgreater{}}
+  \FunctionTok{filter}\NormalTok{(}\SpecialCharTok{!}\NormalTok{file }\SpecialCharTok{\%in\%} \FunctionTok{c}\NormalTok{(}\StringTok{"A539.xlsx"}\NormalTok{, }\StringTok{"A140.xlsx"}\NormalTok{, }\StringTok{"A562.xlsx"}\NormalTok{, }\StringTok{"A1065.xlsx"}\NormalTok{))}
+
+\DocumentationTok{\#\#\# Df manipulation and cleaning for analysis}
+\FunctionTok{colnames}\NormalTok{(df\_clean)}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+##  [1] "file"            "gender"          "age"             "event"          
+##  [5] "test"            "height"          "weight"          "bmi"            
+##  [9] "fat"             "lbm"             "hb"              "vo2max"         
+## [13] "vo2max_absolute" "hrmax"
+\end{verbatim}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\FunctionTok{anyNA}\NormalTok{(df\_clean)}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+## [1] TRUE
+\end{verbatim}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\FunctionTok{colSums}\NormalTok{(}\FunctionTok{is.na}\NormalTok{(df\_clean))}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+##            file          gender             age           event            test 
+##               0               0               7               0               0 
+##          height          weight             bmi             fat             lbm 
+##               0               0               1               2               2 
+##              hb          vo2max vo2max_absolute           hrmax 
+##               3               6               6               0
+\end{verbatim}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\NormalTok{df\_clean}\SpecialCharTok{$}\NormalTok{weight[df\_clean}\SpecialCharTok{$}\NormalTok{weight }\SpecialCharTok{==} \StringTok{"Missing"}\NormalTok{] }\OtherTok{\textless{}{-}} \ConstantTok{NA}
+
+\NormalTok{df\_clean }\OtherTok{\textless{}{-}}\NormalTok{ df\_clean }\SpecialCharTok{|\textgreater{}} 
+  \FunctionTok{na.omit}\NormalTok{() }\SpecialCharTok{|\textgreater{}} 
+  \FunctionTok{mutate}\NormalTok{(}\AttributeTok{weight =} \FunctionTok{as.numeric}\NormalTok{(}\FunctionTok{as.character}\NormalTok{(weight)))}
+
+\NormalTok{df\_clean }\OtherTok{\textless{}{-}}\NormalTok{ df\_clean }\SpecialCharTok{|\textgreater{}} 
+  \FunctionTok{mutate}\NormalTok{(}\FunctionTok{across}\NormalTok{(}\FunctionTok{where}\NormalTok{(is.numeric), }\SpecialCharTok{\textasciitilde{}} \FunctionTok{round}\NormalTok{(., }\DecValTok{2}\NormalTok{)))}
+
+\NormalTok{df\_clean }\OtherTok{\textless{}{-}}\NormalTok{ df\_clean }\SpecialCharTok{|\textgreater{}} 
+  \FunctionTok{filter}\NormalTok{(age }\SpecialCharTok{\textgreater{}=} \DecValTok{18}\NormalTok{)}
+
+\NormalTok{df\_clean }\OtherTok{\textless{}{-}}\NormalTok{ df\_clean }\SpecialCharTok{|\textgreater{}} 
+  \FunctionTok{rename}\NormalTok{(}\AttributeTok{sex =}\NormalTok{ gender)}
+
+\NormalTok{df\_clean }\OtherTok{\textless{}{-}}\NormalTok{ df\_clean }\SpecialCharTok{|\textgreater{}} 
+  \FunctionTok{mutate}\NormalTok{(}\AttributeTok{sport\_group =} \FunctionTok{case\_match}\NormalTok{(test,}
+    \StringTok{"Running"} \SpecialCharTok{\textasciitilde{}} \StringTok{"Running"}\NormalTok{,}
+    \StringTok{"Cycling"} \SpecialCharTok{\textasciitilde{}} \StringTok{"Cycling"}\NormalTok{,}
+    \FunctionTok{c}\NormalTok{(}\StringTok{"Rowing"}\NormalTok{, }\StringTok{"Kayak"}\NormalTok{) }\SpecialCharTok{\textasciitilde{}} \StringTok{"watersports"}
+\NormalTok{  ))}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+## Warning: There was 1 warning in `mutate()`.
+## i In argument: `sport_group = case_match(...)`.
+## Caused by warning:
+## ! `case_match()` was deprecated in dplyr 1.2.0.
+## i Please use `recode_values()` instead.
+\end{verbatim}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\NormalTok{df\_clean }\OtherTok{\textless{}{-}}\NormalTok{ df\_clean }\SpecialCharTok{|\textgreater{}} 
+  \FunctionTok{relocate}\NormalTok{(}\StringTok{"sport\_group"}\NormalTok{, }\AttributeTok{.after =}\NormalTok{ event)}
+
+\NormalTok{df\_clean }\OtherTok{\textless{}{-}}\NormalTok{ df\_clean }\SpecialCharTok{|\textgreater{}} 
+  \FunctionTok{mutate}\NormalTok{(}\AttributeTok{protocol =} \FunctionTok{case\_when}\NormalTok{(}
+\NormalTok{    test }\SpecialCharTok{\%in\%} \FunctionTok{c}\NormalTok{(}\StringTok{"Running"}\NormalTok{, }\StringTok{"Cycling"}\NormalTok{) }\SpecialCharTok{\textasciitilde{}} \StringTok{"continuous"}\NormalTok{,}
+\NormalTok{    test }\SpecialCharTok{\%in\%} \FunctionTok{c}\NormalTok{(}\StringTok{"Rowing"}\NormalTok{, }\StringTok{"Kayak"}\NormalTok{) }\SpecialCharTok{\textasciitilde{}} \StringTok{"discontinuous"}\NormalTok{,}
+    \ConstantTok{TRUE} \SpecialCharTok{\textasciitilde{}} \ConstantTok{NA\_character\_}
+\NormalTok{  ))}
+
+\NormalTok{df\_clean }\OtherTok{\textless{}{-}}\NormalTok{ df\_clean }\SpecialCharTok{|\textgreater{}} 
+  \FunctionTok{relocate}\NormalTok{(}\StringTok{"protocol"}\NormalTok{, }\AttributeTok{.after =}\NormalTok{ test)}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\DocumentationTok{\#\# Setting test as factor to allow post{-}hoc}
+\NormalTok{df\_clean}\SpecialCharTok{$}\NormalTok{sport\_group }\OtherTok{\textless{}{-}} \FunctionTok{as.factor}\NormalTok{(df\_clean}\SpecialCharTok{$}\NormalTok{sport\_group)}
+\NormalTok{df\_clean}\SpecialCharTok{$}\NormalTok{protocol }\OtherTok{\textless{}{-}} \FunctionTok{as.factor}\NormalTok{(df\_clean}\SpecialCharTok{$}\NormalTok{protocol)}
+\NormalTok{df\_clean}\SpecialCharTok{$}\NormalTok{test }\OtherTok{\textless{}{-}} \FunctionTok{as.factor}\NormalTok{(df\_clean}\SpecialCharTok{$}\NormalTok{test)}
+
+\DocumentationTok{\#\# Run a t{-}test on kayak and rowing}
+\FunctionTok{t.test}\NormalTok{(vo2max\_absolute }\SpecialCharTok{\textasciitilde{}}\NormalTok{ test, }
+       \AttributeTok{data =}\NormalTok{ df\_clean, }
+       \AttributeTok{subset =}\NormalTok{ test }\SpecialCharTok{\%in\%} \FunctionTok{c}\NormalTok{(}\StringTok{"Kayak"}\NormalTok{, }\StringTok{"Rowing"}\NormalTok{), }
+       \AttributeTok{var.equal =} \ConstantTok{FALSE}\NormalTok{)}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+## 
+##  Welch Two Sample t-test
+## 
+## data:  vo2max_absolute by test
+## t = -0.31824, df = 74.884, p-value = 0.7512
+## alternative hypothesis: true difference in means between group Kayak and group Rowing is not equal to 0
+## 95 percent confidence interval:
+##  -0.2801108  0.2029450
+## sample estimates:
+##  mean in group Kayak mean in group Rowing 
+##             4.955000             4.993583
+\end{verbatim}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\DocumentationTok{\#\#\# This showed that there is no signicant difference between the test and allows us to combine}
+
+\DocumentationTok{\#\# Run a t{-}test on protocols}
+\FunctionTok{t.test}\NormalTok{(vo2max\_absolute }\SpecialCharTok{\textasciitilde{}}\NormalTok{ protocol, }
+       \AttributeTok{data =}\NormalTok{ df\_clean, }
+       \AttributeTok{var.equal =} \ConstantTok{FALSE}\NormalTok{)}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+## 
+##  Welch Two Sample t-test
+## 
+## data:  vo2max_absolute by protocol
+## t = -8.9756, df = 457.06, p-value < 2.2e-16
+## alternative hypothesis: true difference in means between group continuous and group discontinuous is not equal to 0
+## 95 percent confidence interval:
+##  -0.7066580 -0.4527998
+## sample estimates:
+##    mean in group continuous mean in group discontinuous 
+##                    4.406505                    4.986234
+\end{verbatim}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\DocumentationTok{\#\#\# Thie showed that there was signicance in the type of protocol you choose (discontinous and continuous)}
+
+\DocumentationTok{\#\# Assumption testing for t{-}test}
+\FunctionTok{table}\NormalTok{(df\_clean}\SpecialCharTok{$}\NormalTok{protocol[}\SpecialCharTok{!}\FunctionTok{is.na}\NormalTok{(df\_clean}\SpecialCharTok{$}\NormalTok{vo2max\_absolute)])}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+## 
+##    continuous discontinuous 
+##           515           231
+\end{verbatim}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\FunctionTok{table}\NormalTok{(df\_clean}\SpecialCharTok{$}\NormalTok{test[}\SpecialCharTok{!}\FunctionTok{is.na}\NormalTok{(df\_clean}\SpecialCharTok{$}\NormalTok{vo2max\_absolute)])}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+## 
+## Cycling   Kayak  Rowing Running 
+##     258      44     187     257
+\end{verbatim}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\DocumentationTok{\#\# independent one way ANOVA (welch ANOVA)}
+\NormalTok{aov\_model }\OtherTok{\textless{}{-}} \FunctionTok{oneway.test}\NormalTok{(vo2max\_absolute }\SpecialCharTok{\textasciitilde{}}\NormalTok{ sport\_group, }\AttributeTok{data =}\NormalTok{ df\_clean, }\AttributeTok{var.equal =}\NormalTok{ F)}
+\NormalTok{aov\_model}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+## 
+##  One-way analysis of means (not assuming equal variances)
+## 
+## data:  vo2max_absolute and sport_group
+## F = 48.505, num df = 2.00, denom df = 489.73, p-value < 2.2e-16
+\end{verbatim}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\DocumentationTok{\#\#\#\#\# One{-}way test showed significance, now running post{-}hoc test to find which test is significant}
+
+\DocumentationTok{\#\# Games{-}Howell post{-}hoc}
+\FunctionTok{games\_howell\_test}\NormalTok{(}\AttributeTok{data =}\NormalTok{ df\_clean, vo2max\_absolute }\SpecialCharTok{\textasciitilde{}}\NormalTok{ sport\_group)}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+## # A tibble: 3 x 8
+##   .y.            group1 group2 estimate conf.low conf.high    p.adj p.adj.signif
+## * <chr>          <chr>  <chr>     <dbl>    <dbl>     <dbl>    <dbl> <chr>       
+## 1 vo2max_absolu~ Cycli~ Runni~   -0.345   -0.515    -0.176 6.61e- 6 ****        
+## 2 vo2max_absolu~ Cycli~ water~    0.407    0.242     0.573 4.06e- 8 ****        
+## 3 vo2max_absolu~ Runni~ water~    0.753    0.573     0.933 7.27e-11 ****
+\end{verbatim}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\DocumentationTok{\#\# Both main effect and moderation model with protocol model as well}
+\NormalTok{B1 }\OtherTok{\textless{}{-}} \FunctionTok{lm}\NormalTok{(vo2max\_absolute }\SpecialCharTok{\textasciitilde{}}\NormalTok{ sex }\SpecialCharTok{+}\NormalTok{ age }\SpecialCharTok{+}\NormalTok{ height }\SpecialCharTok{+}\NormalTok{ fat }\SpecialCharTok{+}\NormalTok{ lbm, }\AttributeTok{data =}\NormalTok{ df\_clean)}
+\FunctionTok{summary}\NormalTok{(B1)}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+## 
+## Call:
+## lm(formula = vo2max_absolute ~ sex + age + height + fat + lbm, 
+##     data = df_clean)
+## 
+## Residuals:
+##      Min       1Q   Median       3Q      Max 
+## -1.59514 -0.27560 -0.02103  0.25987  1.67024 
+## 
+## Coefficients:
+##              Estimate Std. Error t value Pr(>|t|)    
+## (Intercept)  0.823313   0.536488   1.535    0.125    
+## sexM         0.285902   0.072106   3.965 8.05e-05 ***
+## age         -0.012199   0.002453  -4.974 8.17e-07 ***
+## height       0.540073   0.359298   1.503    0.133    
+## fat         -0.016760   0.003763  -4.453 9.75e-06 ***
+## lbm          0.050619   0.003521  14.376  < 2e-16 ***
+## ---
+## Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
+## 
+## Residual standard error: 0.4434 on 740 degrees of freedom
+## Multiple R-squared:  0.741,  Adjusted R-squared:  0.7393 
+## F-statistic: 423.5 on 5 and 740 DF,  p-value: < 2.2e-16
+\end{verbatim}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\NormalTok{B2 }\OtherTok{\textless{}{-}} \FunctionTok{lm}\NormalTok{(vo2max\_absolute }\SpecialCharTok{\textasciitilde{}}\NormalTok{ (sex }\SpecialCharTok{+}\NormalTok{ age }\SpecialCharTok{+}\NormalTok{ height }\SpecialCharTok{+}\NormalTok{ fat }\SpecialCharTok{+}\NormalTok{ lbm) }\SpecialCharTok{*}\NormalTok{ sport\_group, }\AttributeTok{data =}\NormalTok{ df\_clean)}
+\FunctionTok{summary}\NormalTok{(B2)}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+## 
+## Call:
+## lm(formula = vo2max_absolute ~ (sex + age + height + fat + lbm) * 
+##     sport_group, data = df_clean)
+## 
+## Residuals:
+##      Min       1Q   Median       3Q      Max 
+## -1.67953 -0.28706 -0.00813  0.26954  1.70856 
+## 
+## Coefficients:
+##                                Estimate Std. Error t value Pr(>|t|)    
+## (Intercept)                    0.150130   0.910585   0.165  0.86909    
+## sexM                           0.253699   0.116169   2.184  0.02929 *  
+## age                           -0.012827   0.004100  -3.128  0.00183 ** 
+## height                         1.445846   0.594684   2.431  0.01529 *  
+## fat                           -0.027846   0.006482  -4.296 1.98e-05 ***
+## lbm                            0.039680   0.005730   6.925 9.61e-12 ***
+## sport_groupRunning             1.123340   1.297353   0.866  0.38685    
+## sport_groupwatersports         1.087284   1.345505   0.808  0.41930    
+## sexM:sport_groupRunning        0.044904   0.158546   0.283  0.77709    
+## sexM:sport_groupwatersports    0.099031   0.221888   0.446  0.65551    
+## age:sport_groupRunning         0.005987   0.005949   1.006  0.31456    
+## age:sport_groupwatersports    -0.019124   0.008349  -2.291  0.02227 *  
+## height:sport_groupRunning     -1.218808   0.868973  -1.403  0.16117    
+## height:sport_groupwatersports -1.728036   0.879455  -1.965  0.04981 *  
+## fat:sport_groupRunning         0.003618   0.009436   0.383  0.70151    
+## fat:sport_groupwatersports     0.034267   0.010515   3.259  0.00117 ** 
+## lbm:sport_groupRunning         0.011102   0.008782   1.264  0.20659    
+## lbm:sport_groupwatersports     0.027435   0.008760   3.132  0.00181 ** 
+## ---
+## Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
+## 
+## Residual standard error: 0.4364 on 728 degrees of freedom
+## Multiple R-squared:  0.7532, Adjusted R-squared:  0.7474 
+## F-statistic: 130.7 on 17 and 728 DF,  p-value: < 2.2e-16
+\end{verbatim}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\NormalTok{B3 }\OtherTok{\textless{}{-}} \FunctionTok{lm}\NormalTok{(vo2max\_absolute }\SpecialCharTok{\textasciitilde{}}\NormalTok{ protocol, }\AttributeTok{data =}\NormalTok{ df\_clean)}
+\FunctionTok{summary}\NormalTok{(B3)}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+## 
+## Call:
+## lm(formula = vo2max_absolute ~ protocol, data = df_clean)
+## 
+## Residuals:
+##     Min      1Q  Median      3Q     Max 
+## -2.1562 -0.5338  0.1188  0.5835  1.9735 
+## 
+## Coefficients:
+##                       Estimate Std. Error t value Pr(>|t|)    
+## (Intercept)            4.40650    0.03642 120.990   <2e-16 ***
+## protocoldiscontinuous  0.57973    0.06545   8.858   <2e-16 ***
+## ---
+## Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
+## 
+## Residual standard error: 0.8265 on 744 degrees of freedom
+## Multiple R-squared:  0.09539,    Adjusted R-squared:  0.09418 
+## F-statistic: 78.46 on 1 and 744 DF,  p-value: < 2.2e-16
+\end{verbatim}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\DocumentationTok{\#\#\#\# Though this is a binary variable, R works well with it and so do linear regression models. It showed that it is not signifcant once added to the overall model with multiple predictors and doesn\textquotesingle{}t work with the moderator.}
+
+\NormalTok{B4 }\OtherTok{\textless{}{-}} \FunctionTok{lm}\NormalTok{(vo2max\_absolute }\SpecialCharTok{\textasciitilde{}}\NormalTok{ sex }\SpecialCharTok{+}\NormalTok{ age }\SpecialCharTok{+}\NormalTok{ height }\SpecialCharTok{+}\NormalTok{ fat }\SpecialCharTok{+}\NormalTok{ lbm }\SpecialCharTok{+}\NormalTok{ protocol, }\AttributeTok{data =}\NormalTok{ df\_clean)}
+\FunctionTok{summary}\NormalTok{(B4)}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+## 
+## Call:
+## lm(formula = vo2max_absolute ~ sex + age + height + fat + lbm + 
+##     protocol, data = df_clean)
+## 
+## Residuals:
+##      Min       1Q   Median       3Q      Max 
+## -1.57088 -0.27282 -0.02445  0.26067  1.67806 
+## 
+## Coefficients:
+##                        Estimate Std. Error t value Pr(>|t|)    
+## (Intercept)            0.783822   0.537770   1.458    0.145    
+## sexM                   0.284904   0.072108   3.951 8.53e-05 ***
+## age                   -0.013540   0.002765  -4.896 1.20e-06 ***
+## height                 0.550879   0.359421   1.533    0.126    
+## fat                   -0.015688   0.003899  -4.023 6.32e-05 ***
+## lbm                    0.051534   0.003627  14.207  < 2e-16 ***
+## protocoldiscontinuous -0.047042   0.044832  -1.049    0.294    
+## ---
+## Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
+## 
+## Residual standard error: 0.4434 on 739 degrees of freedom
+## Multiple R-squared:  0.7414, Adjusted R-squared:  0.7393 
+## F-statistic: 353.1 on 6 and 739 DF,  p-value: < 2.2e-16
+\end{verbatim}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\DocumentationTok{\#\# Assumnption testing on linear regressions}
+
+\DocumentationTok{\#\#\# Multicollinearity}
+\FunctionTok{vif}\NormalTok{(B2)}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+## there are higher-order terms (interactions) in this model
+## consider setting type = 'predictor'; see ?vif
+\end{verbatim}
+
+\begin{verbatim}
+##                            GVIF Df GVIF^(1/(2*Df))
+## sex                9.104755e+00  1        3.017409
+## age                3.241750e+00  1        1.800486
+## height             1.094294e+01  1        3.308012
+## fat                5.774156e+00  1        2.402947
+## lbm                1.420435e+01  1        3.768866
+## sport_group        1.335360e+06  2       33.993788
+## sex:sport_group    5.036998e+02  2        4.737432
+## age:sport_group    6.532675e+02  2        5.055601
+## height:sport_group 2.704987e+06  2       40.554708
+## fat:sport_group    3.573810e+02  2        4.347933
+## lbm:sport_group    4.638660e+04  2       14.675677
+\end{verbatim}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\DocumentationTok{\#\#\# Homoscedasticity}
+\FunctionTok{bptest}\NormalTok{(B2)}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+## 
+##  studentized Breusch-Pagan test
+## 
+## data:  B2
+## BP = 56.87, df = 17, p-value = 3.419e-06
+\end{verbatim}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\NormalTok{vars }\OtherTok{\textless{}{-}} \FunctionTok{c}\NormalTok{(}\StringTok{"height"}\NormalTok{, }\StringTok{"fat"}\NormalTok{, }\StringTok{"lbm"}\NormalTok{, }\StringTok{"age"}\NormalTok{)}
+\NormalTok{purrr}\SpecialCharTok{::}\FunctionTok{map}\NormalTok{(purrr}\SpecialCharTok{::}\FunctionTok{set\_names}\NormalTok{(vars), }\SpecialCharTok{\textasciitilde{}} \FunctionTok{emtrends}\NormalTok{(B2, }\SpecialCharTok{\textasciitilde{}}\NormalTok{ sport\_group, }\AttributeTok{var =}\NormalTok{ .x, }\AttributeTok{infer =} \ConstantTok{TRUE}\NormalTok{))}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+## $height
+##  sport_group height.trend    SE  df lower.CL upper.CL t.ratio p.value
+##  Cycling            1.446 0.595 728    0.278     2.61   2.431  0.0153
+##  Running            0.227 0.634 728   -1.017     1.47   0.358  0.7202
+##  watersports       -0.282 0.648 728   -1.554     0.99  -0.436  0.6633
+## 
+## Results are averaged over the levels of: sex 
+## Confidence level used: 0.95 
+## 
+## $fat
+##  sport_group fat.trend      SE  df lower.CL upper.CL t.ratio p.value
+##  Cycling      -0.02785 0.00648 728 -0.04057  -0.0151  -4.296 <0.0001
+##  Running      -0.02423 0.00686 728 -0.03769  -0.0108  -3.533  0.0004
+##  watersports   0.00642 0.00828 728 -0.00983   0.0227   0.776  0.4383
+## 
+## Results are averaged over the levels of: sex 
+## Confidence level used: 0.95 
+## 
+## $lbm
+##  sport_group lbm.trend      SE  df lower.CL upper.CL t.ratio p.value
+##  Cycling        0.0397 0.00573 728   0.0284   0.0509   6.925 <0.0001
+##  Running        0.0508 0.00666 728   0.0377   0.0638   7.630 <0.0001
+##  watersports    0.0671 0.00663 728   0.0541   0.0801  10.130 <0.0001
+## 
+## Results are averaged over the levels of: sex 
+## Confidence level used: 0.95 
+## 
+## $age
+##  sport_group age.trend      SE  df lower.CL upper.CL t.ratio p.value
+##  Cycling      -0.01283 0.00410 728  -0.0209 -0.00478  -3.128  0.0018
+##  Running      -0.00684 0.00431 728  -0.0153  0.00162  -1.587  0.1130
+##  watersports  -0.03195 0.00727 728  -0.0462 -0.01767  -4.393 <0.0001
+## 
+## Results are averaged over the levels of: sex 
+## Confidence level used: 0.95
+\end{verbatim}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\NormalTok{pred\_all }\OtherTok{\textless{}{-}} \FunctionTok{map\_dfr}\NormalTok{(vars, }\ControlFlowTok{function}\NormalTok{(v) \{}
+  \FunctionTok{ggemmeans}\NormalTok{(B2, }\AttributeTok{terms =} \FunctionTok{c}\NormalTok{(v, }\StringTok{"sport\_group"}\NormalTok{)) }\SpecialCharTok{|\textgreater{}}
+    \FunctionTok{as.data.frame}\NormalTok{() }\SpecialCharTok{|\textgreater{}}
+    \FunctionTok{mutate}\NormalTok{(}\AttributeTok{predictor =}\NormalTok{ v)}
+\NormalTok{\})}
+
+\FunctionTok{ggplot}\NormalTok{(pred\_all, }\FunctionTok{aes}\NormalTok{(}\AttributeTok{x =}\NormalTok{ x, }\AttributeTok{y =}\NormalTok{ predicted, }\AttributeTok{color =}\NormalTok{ group, }\AttributeTok{fill =}\NormalTok{ group)) }\SpecialCharTok{+}
+  \FunctionTok{geom\_ribbon}\NormalTok{(}\FunctionTok{aes}\NormalTok{(}\AttributeTok{ymin =}\NormalTok{ conf.low, }\AttributeTok{ymax =}\NormalTok{ conf.high), }\AttributeTok{alpha =} \FloatTok{0.15}\NormalTok{, }\AttributeTok{color =} \ConstantTok{NA}\NormalTok{) }\SpecialCharTok{+}
+  \FunctionTok{geom\_line}\NormalTok{(}\AttributeTok{linewidth =} \DecValTok{1}\NormalTok{) }\SpecialCharTok{+}
+  \FunctionTok{facet\_wrap}\NormalTok{(}\SpecialCharTok{\textasciitilde{}}\NormalTok{ predictor, }\AttributeTok{scales =} \StringTok{"free\_x"}\NormalTok{) }\SpecialCharTok{+}
+  \FunctionTok{scale\_color\_brewer}\NormalTok{(}\AttributeTok{palette =} \StringTok{"Dark2"}\NormalTok{) }\SpecialCharTok{+}
+  \FunctionTok{scale\_fill\_brewer}\NormalTok{(}\AttributeTok{palette =} \StringTok{"Dark2"}\NormalTok{) }\SpecialCharTok{+}
+  \FunctionTok{theme\_minimal}\NormalTok{(}\AttributeTok{base\_size =} \DecValTok{13}\NormalTok{) }\SpecialCharTok{+}
+  \FunctionTok{labs}\NormalTok{(}
+    \AttributeTok{title =} \StringTok{"Predicted absolute VO2max across each predictor, by test modality"}\NormalTok{,}
+    \AttributeTok{x =} \StringTok{"Predictor value (units differ by panel)"}\NormalTok{,}
+    \AttributeTok{y =} \StringTok{"Absolute VO2max (L/min)"}\NormalTok{,}
+    \AttributeTok{color =} \StringTok{"Test Modality"}\NormalTok{,}
+    \AttributeTok{fill =} \StringTok{"Test Modality"}
+\NormalTok{  )}
+\end{Highlighting}
+\end{Shaded}
+
+\pandocbounded{\includegraphics[keepaspectratio]{New-Simple-Data-Analysis_files/figure-latex/unnamed-chunk-5-1.pdf}}
+
+\end{document}
