@@ -136,7 +136,7 @@ games_howell_test(data = df_clean, vo2max_absolute ~ sport_group)
 
 ```{r}
 ## Both main effect and moderation model with protocol model as well
-B1 <- lm(vo2max_absolute ~ sex + age + height + fat + lbm, data = df_clean)
+B1 <- lm(vo2max_absolute ~ sex + age + height + fat + lbm + sport_group, data = df_clean)
 summary(B1)
 
 B2 <- lm(vo2max_absolute ~ (sex + age + height + fat + lbm) * sport_group, data = df_clean)
@@ -148,6 +148,9 @@ summary(B3)
 
 B4 <- lm(vo2max_absolute ~ sex + age + height + fat + lbm + protocol, data = df_clean)
 summary(B4)
+
+B5 <- lm(vo2max_absolute ~ (sex + age + height + fat + lbm) * test, data = df_clean)
+summary(B5)
 ## Assumnption testing on linear regressions
 
 ### Multicollinearity
@@ -173,17 +176,22 @@ coeftest(B3, vcov. = vcovHC(B3, type = "HC3"))
 # Model B4
 coeftest(B4, vcov. = vcovHC(B4, type = "HC3"))
 
+# Model B5
+coeftest(B5, vcov. = vcovHC(B5, type = "HC3"))
+
 # Store HC3 results
 B1_HC3 <- coeftest(B1, vcov. = vcovHC(B1, type = "HC3"))
 B2_HC3 <- coeftest(B2, vcov. = vcovHC(B2, type = "HC3"))
 B3_HC3 <- coeftest(B3, vcov. = vcovHC(B3, type = "HC3"))
 B4_HC3 <- coeftest(B4, vcov. = vcovHC(B4, type = "HC3"))
+B5_HC3 <- coeftest(B5, vcov. = vcovHC(B5, type = "HC3"))
 
 # Display results
 B1_HC3
 B2_HC3
 B3_HC3
 B4_HC3
+B5_HC3
 ```
 
 ```{r}
@@ -199,7 +207,15 @@ ggplot(pred_all, aes(x = x, y = predicted, color = group, fill = group)) +
   facet_wrap(~ predictor, scales = "free_x") +
   scale_color_brewer(palette = "Dark2") +
   scale_fill_brewer(palette = "Dark2") +
-  theme_minimal(base_size = 13) +
+  theme_minimal(base_size = 16) +
+  theme(
+    strip.text = element_text(face = "bold", size = 18),
+    plot.title = element_text(face = "bold", size = 14),
+    axis.title = element_text(size = 16),
+    axis.text = element_text(size = 14),
+    legend.title = element_text(size = 16),
+    legend.text = element_text(size = 14)
+  ) +
   labs(
     title = "Predicted absolute VO2max across each predictor, by test modality",
     x = "Predictor value (units differ by panel)",
