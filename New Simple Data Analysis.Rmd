@@ -122,8 +122,7 @@ desc_table <- desc |>
 
 desc_table
 
-save_as_docx(desc_table, path = here("tables and figures", "Table1_Descriptives.docx")
-             )
+#save_as_docx(desc_table, path = here("tables and figures", "Table1_Descriptives.docx"))
 ```
 
 ```{r}
@@ -171,8 +170,7 @@ table1_apa <- nice_table(
 
 table1_apa
 
-save_as_docx(table1_apa, path = here("tables and figures", "Table2_Descriptives.docx")
-             )
+#save_as_docx(table1_apa, path = here("tables and figures", "Table2_Descriptives.docx"))
 ```
 
 ```{r descriptive-plots}
@@ -208,24 +206,10 @@ fig2 <- ggplot(df_clean, aes(x = vo2max_absolute, fill = test)) +
   )
 
 print(fig1)
-ggsave(
-  filename = here("tables and figures", "Figure1.png"),
-  plot = fig1,
-  width = 6.5,
-  height = 4.5,
-  units = "in",
-  dpi = 600
-)
+#ggsave(filename = here("tables and figures", "Figure1.png"),plot = fig1,width = 6.5,height = 4.5,units = "in",dpi = 600)
 
 print(fig2)
-ggsave(
-  filename = here("tables and figures", "Figure2.png"),
-  plot = fig2,
-  width = 6.5,
-  height = 4.5,
-  units = "in",
-  dpi = 600
-)
+#ggsave(filename = here("tables and figures", "Figure2.png"),plot = fig2,width = 6.5,height = 4.5,units = "in",dpi = 600)
 ```
 
 ```{r}
@@ -247,6 +231,8 @@ df_clean |>
 
 ##### Due to the large sample size we can still safely use Welch ANOVA due to the robustness to violations of normality (Central Limit Therom)
 
+#=========================================================================================
+
 ## Run a t-test on kayak and rowing
 t.test(vo2max_absolute ~ test, 
        data = df_clean, 
@@ -264,6 +250,8 @@ t.test(vo2max_absolute ~ protocol,
 table(df_clean$protocol[!is.na(df_clean$vo2max_absolute)])
 table(df_clean$test[!is.na(df_clean$vo2max_absolute)])
 
+#=========================================================================================
+
 ## independent one way ANOVA (welch ANOVA)
 aov_model <- oneway.test(vo2max_absolute ~ test, data = df_clean, var.equal = F)
 aov_model
@@ -271,11 +259,70 @@ aov_model
 ##### One-way test showed significance, now running post-hoc test to find which test is significant
 
 ## Games-Howell post-hoc
-games_howell_test(data = df_clean, vo2max_absolute ~ test)
+gh_res <- games_howell_test(data = df_clean, vo2max_absolute ~ test)
 
 #### Post-hoc analysis showed that rowing was significant compared to cycling (reference group) and running was significant compared to rowing (reference group)
 ```
 
+```{r ANOVA and Post-Hoc Table}
+# 2. Extract stats and compute partial omega-squared from F & df
+welch_tidy <- tidy(aov_model)
+
+es <- effectsize::F_to_omega2(
+  f = welch_tidy$statistic,
+  df = welch_tidy$num.df,
+  df_error = welch_tidy$den.df,
+  ci = 0.95
+)
+
+# 3. Format columns for nice_table()
+welch_apa_df <- tibble(
+  Predictor = "Test Modality",
+  df1 = welch_tidy$num.df,
+  df2 = round(welch_tidy$den.df, 2),
+  F = welch_tidy$statistic,
+  p = welch_tidy$p.value,
+  `ω²p` = es$Omega2_partial,
+  `95% CI` = sprintf("[%.2f, %.2f]", es$CI_low, es$CI_high)
+)
+
+# 4. Generate and save APA table
+welch_table <- nice_table(
+  welch_apa_df,
+  title = c("Table 1", "Welch's One-Way ANOVA Results for Absolute VO2max by Test Modality"),
+  note = "ω²p = partial omega-squared; CI = confidence interval."
+)
+
+# View and save to Word
+welch_table
+save_as_docx(welch_table, path = here("tables and figures", "welch_anova_table.docx"))
+
+#=======================================================================================
+  
+# 2. Format columns for nice_table()
+gh_apa_df <- gh_res %>%
+  mutate(
+    Comparison = paste(group1, "vs.", group2),
+    `Mean Diff` = estimate,
+    `95% CI` = sprintf("[%.2f, %.2f]", conf.low, conf.high),
+    p = p.adj
+  ) %>%
+  select(Comparison, `Mean Diff`, `95% CI`, p)
+
+# 3. Generate APA table
+gh_table <- nice_table(
+  gh_apa_df,
+  title = c("Table 2", "Games-Howell Post-Hoc Comparisons for Absolute VO2max"),
+  note = "CI = confidence interval. p-values are adjusted using the Games-Howell method."
+)
+
+# View and save to Word
+gh_table
+save_as_docx(gh_table, path = here("tables and figures", "games_howell_table.docx"))
+
+
+```
+ 
 ```{r}
 ## Both main effect and moderation model with protocol model as well
 B1 <- lm(vo2max_absolute ~ age + height + fat + lbm + test, data = df_clean)
@@ -342,6 +389,8 @@ omnibus_test <- car::linearHypothesis(
 
 omnibus_test
 
+#===========================================================================
+
 # Omnibus interaction test for each predictor
 predictors <- c("age", "height", "fat", "lbm")
 
@@ -381,6 +430,8 @@ individual_omnibus <- individual_omnibus |>
   )
 
 individual_omnibus
+
+#===========================================================================
 
 # HC3 robust covariance matrix
 V_HC3 <- sandwich::vcovHC(B2, type = "HC3")
