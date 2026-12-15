@@ -28,6 +28,7 @@ library(sandwich)
 library(jtools)
 library(rempsyc)
 library(gtsummary)
+library(flextable)
 ```
 
 ```{r}
@@ -120,6 +121,9 @@ desc_table <- desc |>
   )
 
 desc_table
+
+save_as_docx(desc_table, path = here("tables and figures", "Table1_Descriptives.docx")
+             )
 ```
 
 ```{r}
@@ -166,6 +170,9 @@ table1_apa <- nice_table(
 )
 
 table1_apa
+
+save_as_docx(table1_apa, path = here("tables and figures", "Table2_Descriptives.docx")
+             )
 ```
 
 ```{r descriptive-plots}
@@ -176,7 +183,7 @@ fig1 <- ggplot(df_clean, aes(x = test, y = age, fill = test)) +
   geom_boxplot(width = 0.5, alpha = 0.8, outlier.shape = NA, color = "black") +
   geom_jitter(width = 0.12, alpha = 0.4, size = 1.5, color = "black") +
   scale_fill_grey(start = 0.4, end = 0.9) + # APA-friendly grayscale
-  theme_apa() +
+  jtools::theme_apa() +
   theme(legend.position = "none") +
   labs(
     x = "Exercise Modality",
@@ -189,7 +196,7 @@ fig2 <- ggplot(df_clean, aes(x = vo2max_absolute, fill = test)) +
   facet_wrap(~ test, ncol = 1) +
   scale_fill_grey(start = 0.4, end = 0.9) + # APA-friendly grayscale
   scale_y_continuous(expand = expansion(mult = c(0, 0.1))) + # Bars sit flush on X-axis
-  theme_apa() +
+  jtools::theme_apa() +
   theme(
     legend.position = "none",
     strip.background = element_blank(), # Clean facet labels without gray boxes
@@ -201,7 +208,24 @@ fig2 <- ggplot(df_clean, aes(x = vo2max_absolute, fill = test)) +
   )
 
 print(fig1)
+ggsave(
+  filename = here("tables and figures", "Figure1.png"),
+  plot = fig1,
+  width = 6.5,
+  height = 4.5,
+  units = "in",
+  dpi = 600
+)
+
 print(fig2)
+ggsave(
+  filename = here("tables and figures", "Figure2.png"),
+  plot = fig2,
+  width = 6.5,
+  height = 4.5,
+  units = "in",
+  dpi = 600
+)
 ```
 
 ```{r}
