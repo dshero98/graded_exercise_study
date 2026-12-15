@@ -99,6 +99,9 @@ df_clean <- df_clean |>
 
 df_clean <- df_clean |> 
   relocate("protocol", .after = test)
+
+df_clean <- df_clean |> 
+  filter(sex == "M")
 ```
 
 ```{r}
@@ -106,6 +109,37 @@ df_clean <- df_clean |>
 df_clean$sport_group <- as.factor(df_clean$sport_group)
 df_clean$protocol <- as.factor(df_clean$protocol)
 df_clean$test <- as.factor(df_clean$test)
+
+# Statistical assumptions 
+
+## Homogeneity of Variance
+leveneTest(vo2max_absolute ~ test, data = df_clean)
+
+##### Due the the p-value being lower than .05 in Levene test variance was not equal, thus changed the ANOVA into a Welch ANOVA for un-equal variance
+
+## Normality (Shapiro-Wilk)
+df_clean |> 
+  group_by(test) |> 
+  shapiro_test(vo2max_absolute)
+
+##### Due to the large sample size we can still safely use Welch ANOVA due to the robustness to violations of mormality (Central Limit Therom)
+
+## Look at skewness of test data
+ggplot(df_clean, aes(x = vo2max_absolute, fill = test)) +
+  geom_histogram(binwidth = 0.2, color = "black", alpha = 0.7) +
+  facet_wrap(~ test, ncol = 1) +
+  theme_minimal() +
+  labs(
+    title = "Absolute VO2max Distribution Across Test Modalities",
+    x = "Absolute VO2max (L/min)",
+    y = "Count"
+  )
+
+df_clean |> 
+  group_by(test) |> 
+  summarise(skewness = skew(vo2max_absolute),
+    n = n()
+  )
 
 ## Run a t-test on kayak and rowing
 t.test(vo2max_absolute ~ test, 
@@ -125,32 +159,32 @@ table(df_clean$protocol[!is.na(df_clean$vo2max_absolute)])
 table(df_clean$test[!is.na(df_clean$vo2max_absolute)])
 
 ## independent one way ANOVA (welch ANOVA)
-aov_model <- oneway.test(vo2max_absolute ~ sport_group, data = df_clean, var.equal = F)
+aov_model <- oneway.test(vo2max_absolute ~ test, data = df_clean, var.equal = F)
 aov_model
 
 ##### One-way test showed significance, now running post-hoc test to find which test is significant
 
 ## Games-Howell post-hoc
-games_howell_test(data = df_clean, vo2max_absolute ~ sport_group)
+games_howell_test(data = df_clean, vo2max_absolute ~ test)
+
+## Could run a manova or filter out female for sensitivity analysis
 ```
 
 ```{r}
 ## Both main effect and moderation model with protocol model as well
-B1 <- lm(vo2max_absolute ~ sex + age + height + fat + lbm + sport_group, data = df_clean)
+B1 <- lm(vo2max_absolute ~ age + height + fat + lbm + test, data = df_clean)
 summary(B1)
 
-B2 <- lm(vo2max_absolute ~ (sex + age + height + fat + lbm) * sport_group, data = df_clean)
+B2 <- lm(vo2max_absolute ~ (age + height + fat + lbm) * test, data = df_clean)
 summary(B2)
 
 B3 <- lm(vo2max_absolute ~ protocol, data = df_clean)
 summary(B3)
 #### Though this is a binary variable, R works well with it and so do linear regression models. It showed that it is not signifcant once added to the overall model with multiple predictors and doesn't work with the moderator.
 
-B4 <- lm(vo2max_absolute ~ sex + age + height + fat + lbm + protocol, data = df_clean)
+B4 <- lm(vo2max_absolute ~ age + height + fat + lbm + protocol, data = df_clean)
 summary(B4)
 
-B5 <- lm(vo2max_absolute ~ (sex + age + height + fat + lbm) * test, data = df_clean)
-summary(B5)
 ## Assumnption testing on linear regressions
 
 ### Multicollinearity
@@ -160,7 +194,7 @@ vif(B2)
 bptest(B2)
 
 vars <- c("height", "fat", "lbm", "age")
-purrr::map(purrr::set_names(vars), ~ emtrends(B2, ~ sport_group, var = .x, infer = TRUE))
+purrr::map(purrr::set_names(vars), ~ emtrends(B2, ~ test, var = .x, infer = TRUE))
 ```
 
 ```{r}
@@ -176,27 +210,22 @@ coeftest(B3, vcov. = vcovHC(B3, type = "HC3"))
 # Model B4
 coeftest(B4, vcov. = vcovHC(B4, type = "HC3"))
 
-# Model B5
-coeftest(B5, vcov. = vcovHC(B5, type = "HC3"))
-
 # Store HC3 results
 B1_HC3 <- coeftest(B1, vcov. = vcovHC(B1, type = "HC3"))
 B2_HC3 <- coeftest(B2, vcov. = vcovHC(B2, type = "HC3"))
 B3_HC3 <- coeftest(B3, vcov. = vcovHC(B3, type = "HC3"))
 B4_HC3 <- coeftest(B4, vcov. = vcovHC(B4, type = "HC3"))
-B5_HC3 <- coeftest(B5, vcov. = vcovHC(B5, type = "HC3"))
 
 # Display results
 B1_HC3
 B2_HC3
 B3_HC3
 B4_HC3
-B5_HC3
 ```
 
 ```{r}
 pred_all <- map_dfr(vars, function(v) {
-  ggemmeans(B2, terms = c(v, "sport_group")) |>
+  ggemmeans(B2, terms = c(v, "test")) |>
     as.data.frame() |>
     mutate(predictor = v)
 })
@@ -223,6 +252,43 @@ ggplot(pred_all, aes(x = x, y = predicted, color = group, fill = group)) +
     color = "Test Modality",
     fill = "Test Modality"
   )
+
+ggplot(df_clean, aes(x = test, y = age)) +
+  geom_boxplot() +
+  geom_jitter(width = 0.1, alpha = 0.4) +
+  theme_minimal() +
+  labs(
+    title = "Age Distribution Across Exercise Modalities",
+    x = "Exercise Modality",
+    y = "Age (years)"
+  )
+
+ggplot(df_clean, aes(x = test, fill = test)) +
+  geom_bar() +
+  theme_minimal() +
+  labs(
+    title = "Participants by Exercise Modality",
+    x = "Exercise Modality",
+    y = "Number of Participants"
+  )
+```
+
+```{r}
+df_des <- df_clean |> 
+  group_by(test) |> 
+  summarize(
+    Mean_A = round(mean(age, na.rm = TRUE), 2),
+    SD_A = round(sd(age, na.rm = TRUE), 2),
+    Mean_H = round(mean(height, na.rm = TRUE), 2),
+    SD_H = round(sd(height, na.rm = TRUE), 2),
+    Mean_W = round(mean(weight, na.rm = TRUE), 2),
+    SD_W = round(sd(weight, na.rm = TRUE), 2),
+    Median = median(age, na.rm = TRUE),
+    max(age, na.rm = TRUE),
+    Range = max(age, na.rm = TRUE) - min(age, na.rm = TRUE)
+  )
+
+prop.table(table(df_clean$test))
 ```
 
 
