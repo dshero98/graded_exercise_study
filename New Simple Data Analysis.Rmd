@@ -1,14 +1,17 @@
 ---
-title: "New Simplified Data Analysis"
+title: "Revised Data Analysis: Exercise Modality, Absolute VO2max, and Moderation of Predictors"
 author: "Dawson Shero"
-date: "2026-12-09"
+date: "`r Sys.Date()`"
 output:
-  html_document: default
-  pdf_document: default
+  html_document:
+    toc: true
+    toc_float: true
+    code_folding: show
 ---
 
 ```{r setup, include=FALSE}
-knitr::opts_chunk$set(echo = TRUE)
+knitr::opts_chunk$set(echo = TRUE, warning = FALSE, message = FALSE,
+                      fig.width = 9, fig.height = 6)
 ```
 
 ```{r}
@@ -22,6 +25,9 @@ library(rstatix)
 library(psych)
 library(ggeffects)
 library(sandwich)
+library(jtools)
+library(rempsyc)
+library(gtsummary)
 ```
 
 ```{r}
@@ -44,7 +50,7 @@ df_raw <- df_raw |>
 colnames(df_raw)
 
 df_clean <- df_raw |> 
-  select("file", "gender", "event", "test", "height", "weight", "bmi", "fat", "lbm", "hb",
+  select("file", "gender", "event", "test", "height", "weight", "fat", "lbm",
          "vo2max", "vo2max_absolute", "hrmax")
 
 df_clean <- merge(df_clean, df_raw_sum, by = "file")
@@ -72,23 +78,16 @@ df_clean <- df_clean |>
   mutate(weight = as.numeric(as.character(weight)))
 
 df_clean <- df_clean |> 
-  mutate(across(where(is.numeric), ~ round(., 2)))
+  filter(age >= 18)
 
 df_clean <- df_clean |> 
-  filter(age >= 18)
+  mutate(across(where(is.numeric), ~ round(., 2)))
 
 df_clean <- df_clean |> 
   rename(sex = gender)
 
 df_clean <- df_clean |> 
-  mutate(sport_group = case_match(test,
-    "Running" ~ "Running",
-    "Cycling" ~ "Cycling",
-    c("Rowing", "Kayak") ~ "watersports"
-  ))
-
-df_clean <- df_clean |> 
-  relocate("sport_group", .after = event)
+  filter(sex == "M")
 
 df_clean <- df_clean |> 
   mutate(protocol = case_when(
@@ -101,66 +100,176 @@ df_clean <- df_clean |>
   relocate("protocol", .after = test)
 ```
 
+```{r descriptive-table}
+desc <- df_clean |>
+  group_by(test) |>
+  summarise(
+    n = n(), 
+    M = mean(vo2max_absolute, na.rm = TRUE), 
+    SD = sd(vo2max_absolute, na.rm = TRUE),
+    ci_low = M - qt(.975, n - 1) * SD / sqrt(n),
+    ci_high = M + qt(.975, n - 1) * SD / sqrt(n),
+    Skewness = skew(vo2max_absolute, na.rm = TRUE), 
+    .groups = "drop"
+  )
+
+desc_table <- desc |>
+  nice_table(
+    title = c("Table 1", "Descriptive Statistics for Absolute VO2max by Test Condition"),
+    note = c("CI = confidence interval; LL = lower limit; UL = upper limit.")
+  )
+
+desc_table
+```
+
+```{r}
+# Variables to describe (names = column names in df_clean)
+desc_vars <- c(
+  age = "Age (years)",
+  height = "Height (m)",            
+  fat = "Body fat (%)",
+  lbm = "Lean body mass (kg)",
+  vo2max_absolute = "Absolute VO2max (L/min)"
+)
+
+fmt_msd <- function(x) sprintf("%.2f (%.2f)", mean(x, na.rm = TRUE), sd(x, na.rm = TRUE))
+
+grp_levels <- c("Cycling", "Kayak", "Rowing", "Running", "Overall")
+
+table1_df <- dplyr::bind_rows(
+  df_clean |> dplyr::mutate(group = as.character(test)),
+  df_clean |> dplyr::mutate(group = "Overall")
+) |>
+  dplyr::group_by(group) |>
+  dplyr::summarise(
+    n = dplyr::n(),
+    dplyr::across(dplyr::all_of(names(desc_vars)), fmt_msd),
+    .groups = "drop"
+  ) |>
+  dplyr::mutate(group = factor(group, levels = grp_levels)) |>
+  dplyr::arrange(group) |>
+  tidyr::pivot_longer(
+    cols = dplyr::all_of(names(desc_vars)),
+    names_to = "Variable", values_to = "value"
+  ) |>
+  dplyr::mutate(
+    Variable = unname(desc_vars[Variable]),
+    column   = factor(paste0(group, " (n = ", n, ")"),
+                      levels = unique(paste0(group, " (n = ", n, ")")))
+  ) |>
+  tidyr::pivot_wider(id_cols = Variable, names_from = column, values_from = value)
+
+table1_apa <- nice_table(
+  table1_df,
+  title = c("Table 2", "Participant Characteristics by Exercise Modality"),
+  note  = paste0("Values are mean (SD). Total N = ", nrow(df_clean), ".")
+)
+
+table1_apa
+```
+
+```{r descriptive-plots}
+df_clean$test <- stringr::str_to_title(df_clean$test)
+
+# Figure 1: Boxplot of Age by Modality
+fig1 <- ggplot(df_clean, aes(x = test, y = age, fill = test)) +
+  geom_boxplot(width = 0.5, alpha = 0.8, outlier.shape = NA, color = "black") +
+  geom_jitter(width = 0.12, alpha = 0.4, size = 1.5, color = "black") +
+  scale_fill_grey(start = 0.4, end = 0.9) + # APA-friendly grayscale
+  theme_apa() +
+  theme(legend.position = "none") +
+  labs(
+    x = "Exercise Modality",
+    y = "Age (years)"
+  )
+
+# Figure 2: Stacked Histogram of Absolute VO2max by Modality
+fig2 <- ggplot(df_clean, aes(x = vo2max_absolute, fill = test)) +
+  geom_histogram(binwidth = 0.2, color = "black", alpha = 0.85) +
+  facet_wrap(~ test, ncol = 1) +
+  scale_fill_grey(start = 0.4, end = 0.9) + # APA-friendly grayscale
+  scale_y_continuous(expand = expansion(mult = c(0, 0.1))) + # Bars sit flush on X-axis
+  theme_apa() +
+  theme(
+    legend.position = "none",
+    strip.background = element_blank(), # Clean facet labels without gray boxes
+    strip.text = element_text(face = "bold", hjust = 0) # Left-aligned bold facet titles
+  ) +
+  labs(
+    x = expression(paste("Absolute ", dot(V), "O"[2], "max (L·min"^-1, ")")), # Proper physiological notation
+    y = "Frequency (n)"
+  )
+
+print(fig1)
+print(fig2)
+```
+
 ```{r}
 ## Setting test as factor to allow post-hoc
-df_clean$sport_group <- as.factor(df_clean$sport_group)
 df_clean$protocol <- as.factor(df_clean$protocol)
 df_clean$test <- as.factor(df_clean$test)
+
+# Statistical assumptions 
+
+## Homogeneity of Variance
+leveneTest(vo2max_absolute ~ test, data = df_clean)
+
+##### Due the the p-value being higher than .05 in Levene test variance was equal, still will use Welch ANOVA to be safe
+
+## Normality (Shapiro-Wilk)
+df_clean |> 
+  group_by(test) |> 
+  shapiro_test(vo2max_absolute)
+
+##### Due to the large sample size we can still safely use Welch ANOVA due to the robustness to violations of normality (Central Limit Therom)
 
 ## Run a t-test on kayak and rowing
 t.test(vo2max_absolute ~ test, 
        data = df_clean, 
        subset = test %in% c("Kayak", "Rowing"), 
        var.equal = FALSE)
-### This showed that there is no signicant difference between the test and allows us to combine
+### This showed that there is a significant difference between the test 
 
 ## Run a t-test on protocols
 t.test(vo2max_absolute ~ protocol, 
        data = df_clean, 
        var.equal = FALSE)
-### Thie showed that there was signicance in the type of protocol you choose (discontinous and continuous)
+### This showed that there was significance in the type of protocol you choose (discontinuous and continuous)
 
 ## Assumption testing for t-test
 table(df_clean$protocol[!is.na(df_clean$vo2max_absolute)])
 table(df_clean$test[!is.na(df_clean$vo2max_absolute)])
 
 ## independent one way ANOVA (welch ANOVA)
-aov_model <- oneway.test(vo2max_absolute ~ sport_group, data = df_clean, var.equal = F)
+aov_model <- oneway.test(vo2max_absolute ~ test, data = df_clean, var.equal = F)
 aov_model
 
 ##### One-way test showed significance, now running post-hoc test to find which test is significant
 
 ## Games-Howell post-hoc
-games_howell_test(data = df_clean, vo2max_absolute ~ sport_group)
+games_howell_test(data = df_clean, vo2max_absolute ~ test)
+
+#### Post-hoc analysis showed that rowing was significant compared to cycling (reference group) and running was significant compared to rowing (reference group)
 ```
 
 ```{r}
 ## Both main effect and moderation model with protocol model as well
-B1 <- lm(vo2max_absolute ~ sex + age + height + fat + lbm + sport_group, data = df_clean)
+B1 <- lm(vo2max_absolute ~ age + height + fat + lbm + test, data = df_clean)
 summary(B1)
 
-B2 <- lm(vo2max_absolute ~ (sex + age + height + fat + lbm) * sport_group, data = df_clean)
+B2 <- lm(vo2max_absolute ~ (age + height + fat + lbm) * test, data = df_clean)
 summary(B2)
 
-B3 <- lm(vo2max_absolute ~ protocol, data = df_clean)
+B3 <- lm(vo2max_absolute ~ age + height + fat + lbm + protocol, data = df_clean)
 summary(B3)
-#### Though this is a binary variable, R works well with it and so do linear regression models. It showed that it is not signifcant once added to the overall model with multiple predictors and doesn't work with the moderator.
 
-B4 <- lm(vo2max_absolute ~ sex + age + height + fat + lbm + protocol, data = df_clean)
-summary(B4)
-
-B5 <- lm(vo2max_absolute ~ (sex + age + height + fat + lbm) * test, data = df_clean)
-summary(B5)
 ## Assumnption testing on linear regressions
 
 ### Multicollinearity
-vif(B2)
+vif(B1)
 
 ### Homoscedasticity
 bptest(B2)
-
-vars <- c("height", "fat", "lbm", "age")
-purrr::map(purrr::set_names(vars), ~ emtrends(B2, ~ sport_group, var = .x, infer = TRUE))
 ```
 
 ```{r}
@@ -173,56 +282,179 @@ coeftest(B2, vcov. = vcovHC(B2, type = "HC3"))
 # Model B3
 coeftest(B3, vcov. = vcovHC(B3, type = "HC3"))
 
-# Model B4
-coeftest(B4, vcov. = vcovHC(B4, type = "HC3"))
-
-# Model B5
-coeftest(B5, vcov. = vcovHC(B5, type = "HC3"))
-
 # Store HC3 results
 B1_HC3 <- coeftest(B1, vcov. = vcovHC(B1, type = "HC3"))
 B2_HC3 <- coeftest(B2, vcov. = vcovHC(B2, type = "HC3"))
 B3_HC3 <- coeftest(B3, vcov. = vcovHC(B3, type = "HC3"))
-B4_HC3 <- coeftest(B4, vcov. = vcovHC(B4, type = "HC3"))
-B5_HC3 <- coeftest(B5, vcov. = vcovHC(B5, type = "HC3"))
 
 # Display results
 B1_HC3
 B2_HC3
 B3_HC3
-B4_HC3
-B5_HC3
 ```
 
 ```{r}
-pred_all <- map_dfr(vars, function(v) {
-  ggemmeans(B2, terms = c(v, "sport_group")) |>
-    as.data.frame() |>
-    mutate(predictor = v)
+# HC3 robust covariance matrix for the interaction model
+V_HC3 <- sandwich::vcovHC(B2, type = "HC3")
+
+# Identify all interaction coefficients
+interaction_terms <- grep(":", names(coef(B2)), value = TRUE)
+
+# Construct a hypothesis matrix testing whether all interactions = 0
+L_all <- diag(length(coef(B2)))[
+  match(interaction_terms, names(coef(B2))),
+  ,
+  drop = FALSE
+]
+
+# Overall omnibus test: all 12 interaction coefficients = 0
+omnibus_test <- car::linearHypothesis(
+  B2,
+  hypothesis.matrix = L_all,
+  rhs = rep(0, length(interaction_terms)),
+  vcov. = V_HC3,
+  test = "F"
+)
+
+omnibus_test
+
+# Omnibus interaction test for each predictor
+predictors <- c("age", "height", "fat", "lbm")
+
+individual_omnibus <- purrr::map_dfr(predictors, function(v) {
+
+  terms_v <- grep(
+    paste0("^", v, ":"),
+    names(coef(B2)),
+    value = TRUE
+  )
+
+  L_v <- diag(length(coef(B2)))[
+    match(terms_v, names(coef(B2))),
+    ,
+    drop = FALSE
+  ]
+
+  result <- car::linearHypothesis(
+    B2,
+    hypothesis.matrix = L_v,
+    rhs = rep(0, length(terms_v)),
+    vcov. = V_HC3,
+    test = "F"
+  )
+
+  tibble(
+    predictor = v,
+    F_value = result[2, "F"],
+    df_num = result[2, "Df"],
+    p_value = result[2, "Pr(>F)"]
+  )
 })
 
-ggplot(pred_all, aes(x = x, y = predicted, color = group, fill = group)) +
-  geom_ribbon(aes(ymin = conf.low, ymax = conf.high), alpha = 0.15, color = NA) +
-  geom_line(linewidth = 1) +
-  facet_wrap(~ predictor, scales = "free_x") +
-  scale_color_brewer(palette = "Dark2") +
-  scale_fill_brewer(palette = "Dark2") +
-  theme_minimal(base_size = 16) +
+individual_omnibus <- individual_omnibus |>
+  mutate(
+    p_holm = p.adjust(p_value, method = "holm")
+  )
+
+individual_omnibus
+
+# HC3 robust covariance matrix
+V_HC3 <- sandwich::vcovHC(B2, type = "HC3")
+
+# Predictors
+predictors <- c("age", "height", "fat", "lbm")
+
+# Pairwise comparisons of slopes across testing modalities
+pairwise_slopes <- purrr::map_dfr(predictors, function(v) {
+
+  trends <- emmeans::emtrends(
+    B2,
+    specs = ~ test,
+    var = v,
+    vcov. = V_HC3
+  )
+
+  comparisons <- pairs(
+    trends,
+    adjust = "none"
+  ) |>
+    as.data.frame() |>
+    dplyr::mutate(predictor = v)
+
+  comparisons
+})
+
+# Holm adjustment within each predictor
+pairwise_slopes <- pairwise_slopes |>
+  dplyr::group_by(predictor) |>
+  dplyr::mutate(
+    p_holm = p.adjust(p.value, method = "holm")
+  ) |>
+  dplyr::ungroup()
+
+# Display results
+pairwise_slopes
+```
+
+```{r}
+# Grabing the variables needed
+vars <- c("height", "fat", "lbm", "age")
+
+# Generate predictions and assign clean APA facet labels with units
+pred_all <- purrr::map_dfr(vars, function(v) {
+  ggemmeans(B2, terms = c(v, "test")) |>
+    as.data.frame() |>
+    dplyr::mutate(predictor = v)
+}) |>
+  dplyr::mutate(
+    predictor_label = factor(
+      predictor,
+      levels = c("age", "height", "fat", "lbm"),
+      labels = c(
+        "Age (years)",
+        "Height (meter)",
+        "Body Fat (%)",          # Update unit if kg
+        "Lean Body Mass (kg)"
+      )
+    )
+  )
+
+# Plot in APA 7th Edition style
+fig3 <- ggplot(
+  pred_all,
+  aes(x = x, y = predicted, color = group, fill = group, linetype = group)
+) +
+  geom_ribbon(
+    aes(ymin = conf.low, ymax = conf.high),
+    alpha = 0.12,
+    color = NA
+  ) +
+  geom_line(linewidth = 0.9) +
+  facet_wrap(~ predictor_label, scales = "free_x", ncol = 2) +
+  # Option A: Strictly grayscale for print-ready APA
+  scale_color_grey(start = 0.1, end = 0.65) +
+  scale_fill_grey(start = 0.1, end = 0.65) +
+  # Option B: Swap the two lines above for Dark2 if your journal allows color:
+  # scale_color_brewer(palette = "Dark2") +
+  # scale_fill_brewer(palette = "Dark2") +
+  scale_linetype_manual(values = c("solid", "dashed", "dotted", "dotdash")) +
+  theme_apa() +
   theme(
-    strip.text = element_text(face = "bold", size = 18),
-    plot.title = element_text(face = "bold", size = 14),
-    axis.title = element_text(size = 16),
-    axis.text = element_text(size = 14),
-    legend.title = element_text(size = 16),
-    legend.text = element_text(size = 14)
+    legend.position = "bottom",
+    legend.key.width = unit(1.5, "cm"), # Widens legend keys so dashed/dotted lines are clear
+    strip.background = element_blank(),
+    strip.text = element_text(face = "bold", size = 11),
+    panel.spacing = unit(1.2, "lines")
   ) +
   labs(
-    title = "Predicted absolute VO2max across each predictor, by test modality",
-    x = "Predictor value (units differ by panel)",
-    y = "Absolute VO2max (L/min)",
-    color = "Test Modality",
-    fill = "Test Modality"
+    x = NULL, # Units are now clearly shown in each panel's header
+    y = expression(paste("Predicted Absolute ", dot(V), "O"[2], "max (L·min"^-1, ")")),
+    color = "Testing Modality",
+    fill = "Testing Modality",
+    linetype = "Testing Modality"
   )
+
+print(fig3)
 ```
 
 
