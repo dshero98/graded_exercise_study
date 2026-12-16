@@ -295,7 +295,7 @@ welch_table <- nice_table(
 
 # View and save to Word
 welch_table
-save_as_docx(welch_table, path = here("tables and figures", "welch_anova_table.docx"))
+#save_as_docx(welch_table, path = here("tables and figures", "welch_anova_table.docx"))
 
 #=======================================================================================
   
@@ -318,9 +318,7 @@ gh_table <- nice_table(
 
 # View and save to Word
 gh_table
-save_as_docx(gh_table, path = here("tables and figures", "games_howell_table.docx"))
-
-
+#save_as_docx(gh_table, path = here("tables and figures", "games_howell_table.docx"))
 ```
  
 ```{r}
@@ -468,7 +466,9 @@ pairwise_slopes <- pairwise_slopes |>
   dplyr::ungroup()
 
 # Display results
-pairwise_slopes
+pairwise_slopes %>%
+  as_tibble() %>% 
+  filter(p_holm < 0.05)
 ```
 
 ```{r}
