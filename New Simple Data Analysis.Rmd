@@ -513,7 +513,7 @@ fig3 <- ggplot(
   # scale_color_brewer(palette = "Dark2") +
   # scale_fill_brewer(palette = "Dark2") +
   scale_linetype_manual(values = c("solid", "dashed", "dotted", "dotdash")) +
-  theme_apa() +
+  jtools::theme_apa() +
   theme(
     legend.position = "bottom",
     legend.key.width = unit(1.5, "cm"), # Widens legend keys so dashed/dotted lines are clear
