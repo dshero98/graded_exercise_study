@@ -106,11 +106,11 @@ desc <- df_clean |>
   group_by(test) |>
   summarise(
     n = n(), 
-    M = mean(vo2max_absolute, na.rm = TRUE), 
-    SD = sd(vo2max_absolute, na.rm = TRUE),
+    M = mean(vo2max, na.rm = TRUE), 
+    SD = sd(vo2max, na.rm = TRUE),
     ci_low = M - qt(.975, n - 1) * SD / sqrt(n),
     ci_high = M + qt(.975, n - 1) * SD / sqrt(n),
-    Skewness = skew(vo2max_absolute, na.rm = TRUE), 
+    Skewness = skew(vo2max, na.rm = TRUE), 
     .groups = "drop"
   )
 
@@ -132,7 +132,7 @@ desc_vars <- c(
   height = "Height (m)",            
   fat = "Body fat (%)",
   lbm = "Lean body mass (kg)",
-  vo2max_absolute = "Absolute VO2max (L/min)"
+  vo2max = "Relative VO2max (mL/kg/min)"
 )
 
 fmt_msd <- function(x) sprintf("%.2f (%.2f)", mean(x, na.rm = TRUE), sd(x, na.rm = TRUE))
@@ -189,7 +189,7 @@ fig1 <- ggplot(df_clean, aes(x = test, y = age, fill = test)) +
   )
 
 # Figure 2: Stacked Histogram of Absolute VO2max by Modality
-fig2 <- ggplot(df_clean, aes(x = vo2max_absolute, fill = test)) +
+fig2 <- ggplot(df_clean, aes(x = vo2max, fill = test)) +
   geom_histogram(binwidth = 0.2, color = "black", alpha = 0.85) +
   facet_wrap(~ test, ncol = 1) +
   scale_fill_grey(start = 0.4, end = 0.9) + # APA-friendly grayscale
@@ -220,28 +220,28 @@ df_clean$test <- as.factor(df_clean$test)
 # Statistical assumptions 
 
 ## Homogeneity of Variance
-leveneTest(vo2max_absolute ~ test, data = df_clean)
+leveneTest(vo2max ~ test, data = df_clean)
 
 ##### Due the the p-value being higher than .05 in Levene test variance was equal, still will use Welch ANOVA to be safe
 
 ## Normality (Shapiro-Wilk)
 df_clean |> 
   group_by(test) |> 
-  shapiro_test(vo2max_absolute)
+  shapiro_test(vo2max)
 
 ##### Due to the large sample size we can still safely use Welch ANOVA due to the robustness to violations of normality (Central Limit Therom)
 
 #=========================================================================================
 
 ## Run a t-test on kayak and rowing
-t.test(vo2max_absolute ~ test, 
+t.test(vo2max ~ test, 
        data = df_clean, 
        subset = test %in% c("Kayak", "Rowing"), 
        var.equal = FALSE)
 ### This showed that there is a significant difference between the test 
 
 ## Run a t-test on protocols
-t.test(vo2max_absolute ~ protocol, 
+t.test(vo2max ~ protocol, 
        data = df_clean, 
        var.equal = FALSE)
 ### This showed that there was significance in the type of protocol you choose (discontinuous and continuous)
@@ -253,13 +253,17 @@ table(df_clean$test[!is.na(df_clean$vo2max_absolute)])
 #=========================================================================================
 
 ## independent one way ANOVA (welch ANOVA)
-aov_model <- oneway.test(vo2max_absolute ~ test, data = df_clean, var.equal = F)
+aov_model <- oneway.test(vo2max ~ test, data = df_clean, var.equal = F)
 aov_model
 
+
+ancova_interaction <- lm(vo2max ~ test * age, data = df_clean)
+anova(ancova_interaction)
 ##### One-way test showed significance, now running post-hoc test to find which test is significant
 
 ## Games-Howell post-hoc
-gh_res <- games_howell_test(data = df_clean, vo2max_absolute ~ test)
+gh_res <- games_howell_test(data = df_clean, vo2max ~ test)
+gh_res
 
 #### Post-hoc analysis showed that rowing was significant compared to cycling (reference group) and running was significant compared to rowing (reference group)
 ```
@@ -323,13 +327,13 @@ gh_table
  
 ```{r}
 ## Both main effect and moderation model with protocol model as well
-B1 <- lm(vo2max_absolute ~ age + height + fat + lbm + test, data = df_clean)
+B1 <- lm(vo2max ~ age + height + fat + lbm + test, data = df_clean)
 summary(B1)
 
-B2 <- lm(vo2max_absolute ~ (age + height + fat + lbm) * test, data = df_clean)
+B2 <- lm(vo2max ~ (age + height + fat + lbm) * test, data = df_clean)
 summary(B2)
 
-B3 <- lm(vo2max_absolute ~ age + height + fat + lbm + protocol, data = df_clean)
+B3 <- lm(vo2max ~ age + height + fat + lbm + protocol, data = df_clean)
 summary(B3)
 
 ## Assumnption testing on linear regressions
@@ -465,10 +469,11 @@ pairwise_slopes <- pairwise_slopes |>
   ) |>
   dplyr::ungroup()
 
+print(n = 24, pairwise_slopes)
+
 # Display results
 pairwise_slopes %>%
-  as_tibble() %>% 
-  filter(p_holm < 0.05)
+  filter(p_holm < 0.05) 
 ```
 
 ```{r}
@@ -507,11 +512,11 @@ fig3 <- ggplot(
   geom_line(linewidth = 0.9) +
   facet_wrap(~ predictor_label, scales = "free_x", ncol = 2) +
   # Option A: Strictly grayscale for print-ready APA
-  scale_color_grey(start = 0.1, end = 0.65) +
-  scale_fill_grey(start = 0.1, end = 0.65) +
+  # scale_color_grey(start = 0.1, end = 0.65) +
+  # scale_fill_grey(start = 0.1, end = 0.65) +
   # Option B: Swap the two lines above for Dark2 if your journal allows color:
-  # scale_color_brewer(palette = "Dark2") +
-  # scale_fill_brewer(palette = "Dark2") +
+   scale_color_brewer(palette = "Dark2") +
+   scale_fill_brewer(palette = "Dark2") +
   scale_linetype_manual(values = c("solid", "dashed", "dotted", "dotdash")) +
   jtools::theme_apa() +
   theme(
