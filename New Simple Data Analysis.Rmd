@@ -530,6 +530,8 @@ fig3 <- ggplot(
   )
 
 print(fig3)
+
+#ggsave(filename = here("tables and figures", "Figure3.png"),plot = fig3,width = 6.5,height = 4.5,units = "in",dpi = 600)
 ```
 
 
